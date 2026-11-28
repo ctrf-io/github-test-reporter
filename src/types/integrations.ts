@@ -2,6 +2,7 @@ export interface IntegrationsConfig {
 	slack?: SlackConfig;
 	teams?: TeamsConfig;
 	ai?: AIConfig;
+	"junit-to-ctrf"?: JUnitConfig;
 	[key: string]: IntegrationConfig | undefined;
 }
 

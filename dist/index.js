@@ -238605,7 +238605,10 @@ async function prepareReport(inputs, githubContext) {
   startGroup(`\u{1F4DC} Preparing CTRF report`);
   if (hasJunitIntegration(inputs)) {
     info("JUnit integration detected");
-    const junitResult = await convertJUnitToCTRFReport(inputs.ctrfPath);
+    const junitResult = await convertJUnitToCTRFReport(
+      inputs.ctrfPath,
+      getJunitConvertOptions(inputs.integrationsConfig["junit-to-ctrf"])
+    );
     if (junitResult === null) {
       throw new Error(`JUnit report not found at: ${inputs.ctrfPath}`);
     }
@@ -238648,7 +238651,17 @@ async function prepareReport(inputs, githubContext) {
   return report;
 }
 function hasJunitIntegration(inputs) {
-  return Boolean(inputs.integrationsConfig?.["junit-to-ctrf"]);
+  const junitConfig = inputs.integrationsConfig?.["junit-to-ctrf"];
+  return Boolean(junitConfig && junitConfig.enabled !== false);
+}
+function getJunitConvertOptions(config) {
+  const options = config?.options ?? {};
+  return {
+    outputPath: options.output,
+    toolName: options.toolname,
+    useSuiteName: options.useSuiteName,
+    envProps: options.env ? Object.entries(options.env).map(([key, value]) => `${key}=${value}`) : void 0
+  };
 }
 
 // src/handlebars/core.ts

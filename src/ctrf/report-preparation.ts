@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import * as core from "@actions/core";
 import { uploadArtifact } from "../client/github/index.js";
 import type { GitHubContext, Inputs } from "../types/index.js";
+import type { JUnitConfig } from "../types/integrations.js";
 import type { CTRFReport } from "ctrf";
 import { readCtrfReports, writeReportToFile } from "../utils/index.js";
 import {
@@ -10,7 +11,7 @@ import {
 } from "./enrichers.js";
 import { stripAnsiFromErrors } from "./helpers.js";
 import { processPreviousResultsAndMetrics } from "./metrics.js";
-import { convertJUnitToCTRFReport } from "junit-to-ctrf";
+import { convertJUnitToCTRFReport, type ConvertOptions } from "junit-to-ctrf";
 import { addFooterDisplayFlags } from "./report-conditionals.js";
 import {
 	prefixTestNames,
@@ -41,7 +42,10 @@ export async function prepareReport(
 	core.startGroup(`📜 Preparing CTRF report`);
 	if (hasJunitIntegration(inputs)) {
 		core.info("JUnit integration detected");
-		const junitResult = await convertJUnitToCTRFReport(inputs.ctrfPath);
+		const junitResult = await convertJUnitToCTRFReport(
+			inputs.ctrfPath,
+			getJunitConvertOptions(inputs.integrationsConfig["junit-to-ctrf"]),
+		);
 		if (junitResult === null) {
 			throw new Error(`JUnit report not found at: ${inputs.ctrfPath}`);
 		}
@@ -95,11 +99,32 @@ export async function prepareReport(
 
 /**
  * Determines if junit-to-ctrf integration is enabled and configured in the inputs.
- * This checks if there is a valid junit configuration in the integrationsConfig.
+ * This checks if there is a junit configuration in the integrationsConfig that
+ * is not disabled with `"enabled": false`.
  *
  * @param inputs - The user-provided inputs.
  * @returns `true` if junit integration is configured, otherwise `false`.
  */
 function hasJunitIntegration(inputs: Inputs): boolean {
-	return Boolean(inputs.integrationsConfig?.["junit-to-ctrf"]);
+	const junitConfig = inputs.integrationsConfig?.["junit-to-ctrf"];
+	return Boolean(junitConfig && junitConfig.enabled !== false);
+}
+
+/**
+ * Maps the junit-to-ctrf integration options to the converter's options.
+ * `env` is passed as "key=value" strings, the format junit-to-ctrf expects.
+ *
+ * @param config - The junit-to-ctrf integration config.
+ * @returns The options for `convertJUnitToCTRFReport`.
+ */
+function getJunitConvertOptions(config?: JUnitConfig): ConvertOptions {
+	const options = config?.options ?? {};
+	return {
+		outputPath: options.output,
+		toolName: options.toolname,
+		useSuiteName: options.useSuiteName,
+		envProps: options.env
+			? Object.entries(options.env).map(([key, value]) => `${key}=${value}`)
+			: undefined,
+	};
 }
