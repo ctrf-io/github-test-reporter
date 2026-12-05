@@ -95,9 +95,12 @@ export function readReportsFromDirectory(directoryPath: string): CTRFReport[] {
  */
 
 export function readReportsFromGlobPattern(pattern: string): CTRFReport[] {
-	const files = glob.sync(pattern, {
-		windowsPathsNoEscape: process.platform === "win32",
-	});
+	let files = glob.sync(pattern);
+
+	// Preserve escaped glob patterns before trying Windows path separators.
+	if (files.length === 0 && process.platform === "win32") {
+		files = glob.sync(pattern, { windowsPathsNoEscape: true });
+	}
 
 	if (files.length === 0) {
 		throw new Error(`No files found matching the pattern '${pattern}'.`);
