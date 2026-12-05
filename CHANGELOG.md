@@ -1,7 +1,11 @@
 ## Unreleased
 
+## 1.5.0 - 2026-12-05
+
+- Support Windows backslash report paths while preserving existing escaped glob patterns; verify both forms on native Windows CI.
 - Draw each run before a retry in the timeline on the thread it records (`threadId` on `retryAttempts` entries, from CTRF 0.3.0), falling back to its test's thread.
 - Pass the `junit-to-ctrf` integration's `options` (`output`, `toolname`, `useSuiteName`, `env`) to the converter, and skip the conversion when the integration has `"enabled": false`.
+- Update dependencies, including JUnit conversion fixes for direct root testcases and unnamed suites, and rebuild the bundled Action.
 
 ## 1.4.0 - 2026-11-21
 
