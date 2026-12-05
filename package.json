@@ -37,7 +37,7 @@
 		"@types/adm-zip": "0.6.0",
 		"@types/node": "26.6.11",
 		"@typescript/native": "npm:typescript@7.0.2",
-		"@vitest/coverage-v8": "5.1.1",
+		"@vitest/coverage-v8": "5.1.2",
 		"copyfiles": "2.4.1",
 		"make-coverage-badge": "1.2.0",
 		"tsup": "9.0.0",
