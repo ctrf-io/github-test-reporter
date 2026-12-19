@@ -19,7 +19,7 @@ export function generateMarkdown(
 }
 
 /**
- * Compiles a Handlebars template with the provided data.
+ * Compiles a Markdown or HTML Handlebars template with the provided data.
  *
  * - Registers all necessary Handlebars helpers before compiling.
  * - Combines CTRF report data and GitHub context into a single context object.
@@ -27,16 +27,18 @@ export function generateMarkdown(
  *
  * @param templateSource - The source string of the Handlebars template.
  * @param data - The `TemplateData` object containing the data for the template.
- * @returns The compiled markdown string based on the template and data.
+ * @returns The compiled string based on the template and data.
  */
 export function compileTemplate(
 	templateSource: string,
 	data: CTRFReport,
+	view: Record<string, unknown> = {},
 ): string {
 	registerAllHelpers();
 	loadHelpers(Handlebars);
 	// when full ctrf library is compatible, use ctrf: data
 	const context = {
+		...view,
 		ctrf: data.results,
 		report: data,
 		github: getAllGitHubContext(),

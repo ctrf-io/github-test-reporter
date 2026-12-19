@@ -2,10 +2,9 @@
 
 > Integrate Test Reporting into Your GitHub Actions Workflow
 
-A GitHub test reporting tool that supports all major testing frameworks.
-Generate, publish and alert your team with detailed test results, including
-summaries, in-depth reports, failed test analyses, flaky test detection and AI
-analyses directly within your GitHub Actions CI/CD workflow and Pull Requests.
+Publish test results from any major testing framework to GitHub Actions job
+summaries, pull request comments, and pull request artifacts. Show failures and
+flaky tests, track trends, and add AI analysis to your reports.
 
 Choose from a variety of pre-built reports or create custom reports tailored to
 your project's needs, ensuring that test results are always where you need them.
@@ -21,7 +20,7 @@ You can support the project by:
 
 ## Key Features
 
-**🧩 Post anywhere:** job summaries, pull requests, checks, issues, inline annotations, and other developer tools
+**🧩 Post anywhere:** job summaries, pull request comments and artifacts, checks, issues, and inline annotations
 
 **📊 Built-in insights:** failures, flaky tests, and duration trends across hundreds of runs
 
@@ -36,20 +35,22 @@ You can support the project by:
 1. [Basic Usage](#basic-usage)
 2. [Insights Usage](#insights-usage)
 3. [Pull Request Comment Usage](#pull-request-comment-usage)
-4. [Super Flexible Usage](#super-flexible-usage)
-5. [Report Showcase](#report-showcase)
-6. [Generate a report](#generate-a-report)
-7. [Available Inputs](#available-inputs)
-8. [Pull Requests](#pull-requests)
-9. [Status Checks](#status-checks)
-10. [Build Your Own Report](#build-your-own-report)
-11. [Customizing Report Order](#customizing-report-order)
-12. [Community Reports](#community-reports)
-13. [GitHub Token](#github-token)
-14. [Storing Artifacts](#storing-artifacts)
-15. [Filtering](#filtering)
-16. [Integrations](#integrations)
-17. [What is CTRF?](#what-is-ctrf)
+4. [Pull Request Artifact Usage](#pull-request-artifact-usage)
+5. [Super Flexible Usage](#super-flexible-usage)
+6. [Report Showcase](#report-showcase)
+7. [Generate a report](#generate-a-report)
+8. [Available Inputs](#available-inputs)
+9. [Pull Requests](#pull-requests)
+10. [Pull Request Artifacts](#pull-request-artifacts)
+11. [Status Checks](#status-checks)
+12. [Build Your Own Report](#build-your-own-report)
+13. [Customizing Report Order](#customizing-report-order)
+14. [Community Reports](#community-reports)
+15. [GitHub Token](#github-token)
+16. [Storing Artifacts](#storing-artifacts)
+17. [Filtering](#filtering)
+18. [Integrations](#integrations)
+19. [What is CTRF?](#what-is-ctrf)
 
 ## Basic Usage
 
@@ -123,6 +124,49 @@ This will create a pull request comment with a summary of the test results.
 <img src="images/pr-comment-with-fail.png" alt="GitHub Test Reporter" width="600">
 </div>
 
+## Pull Request Artifact Usage
+
+Show test results in your pull request's **Artifacts** tab. This is a
+[public preview on GitHub.com](https://docs.github.com/en/pull-requests/reference/pull-request-artifacts).
+See [Pull Request Artifacts](#pull-request-artifacts) for setup and more examples.
+
+```yaml
+- name: Publish a Markdown test report
+  uses: ctrf-io/github-test-reporter@v1
+  with:
+    report-path: "./ctrf/*.json"
+    pr-artifact: true
+    summary-report: true
+    failed-report: true
+  env:
+    GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+  if: always()
+```
+
+<div align="center">
+<img src="images/pr-artifact-markdown.png" alt="Sample Markdown PR artifact with summary, failure, flaky, and skipped test tables" width="760">
+</div>
+
+### HTML PR artifact
+
+Choose HTML for a pass-rate chart, searchable results, and expandable test details.
+
+```yaml
+- name: Publish an HTML test report
+  uses: ctrf-io/github-test-reporter@v1
+  with:
+    report-path: "./ctrf/*.json"
+    pr-artifact: true
+    pr-artifact-format: html
+  env:
+    GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+  if: always()
+```
+
+<div align="center">
+<img src="images/pr-artifact-html.png" alt="Sample HTML PR artifact with a pass-rate chart, result totals, and expandable test rows" width="760">
+</div>
+
 ## Super Flexible Usage
 
 These are just a few examples of the many ways the GitHub Test Reporter can be used. It is super flexible and can be used in a variety of ways. Continue reading to learn more about the many features and options available.
@@ -183,6 +227,10 @@ For more advanced usage, there are several inputs available.
     # Behavior Options
     summary: true # Post report to the job summary. Default is true
     pull-request: false # Comment on pull request with report. Default is false
+    pr-artifact: false # Publish report to the PR Artifacts tab. Default is false
+    pr-artifact-name: "ctrf-test-report" # Name to create or update in the PR
+    pr-artifact-format: "markdown" # Use html for an HTML artifact
+    pr-artifact-template-path: "" # Custom HTML Handlebars template (HTML only)
     issue: "" # Issue number to comment on. Works with standard issues and pull-request. Default is no issue
     issue-repo: "" # Repository containing the issue or pull request to comment on, in owner/repo format. Default is the repository running the workflow
     status-check: false # Create a status check for the workflow. Default is false
@@ -324,6 +372,83 @@ current workflow and job names:
     GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
   if: always()
 ```
+
+## Pull Request Artifacts
+
+Use `pr-artifact: true` to publish a report to the pull request's **Artifacts**
+tab. Markdown is the default. Choose which report sections to include, just as
+you would for a PR comment:
+
+```yaml
+- name: Publish summary and failures to the PR
+  uses: ctrf-io/github-test-reporter@v1
+  with:
+    report-path: "./ctrf/*.json"
+    pr-artifact: true
+    summary-report: true
+    failed-report: true
+    summary: false
+  env:
+    GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+  if: always()
+```
+
+This example writes to the PR's **Artifacts** tab only. `summary: false` skips
+the Actions job's **Summary** page while keeping the summary section in the
+artifact. Enable `pull-request: true` if you also want a PR comment.
+
+Run the reporter on `pull_request` or `pull_request_target` with
+`pull-requests: write`. Enable **Pull Request Artifacts** in your GitHub
+account's **Feature preview** to see the tab. Fork PR tokens may be read-only;
+see [Fork Pull Requests](docs/fork-pull-requests.md).
+
+```yaml
+permissions:
+  contents: read
+  pull-requests: write
+```
+
+### Custom HTML PR artifacts
+
+Use `pr-artifact-format: html` and point `pr-artifact-template-path` at a
+[Handlebars template](templates/custom-artifact.html.hbs) in your repository:
+
+```yaml
+- name: Publish a custom HTML PR artifact
+  uses: ctrf-io/github-test-reporter@v1
+  with:
+    report-path: "./ctrf/*.json"
+    pr-artifact: true
+    pr-artifact-format: html
+    pr-artifact-name: "custom-test-report"
+    pr-artifact-template-path: "./templates/custom-artifact.html.hbs"
+  env:
+    GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+  if: always()
+```
+
+The template can use `ctrf`, `report`, `github`, and the existing Handlebars
+helpers. Omit the template path to use the built-in HTML report.
+
+### Naming PR artifacts
+
+Use `pr-artifact-name` when separate jobs publish reports to the same PR. For
+example, in a matrix job with an `os` axis:
+
+```yaml
+- name: Publish a PR artifact for this matrix job
+  uses: ctrf-io/github-test-reporter@v1
+  with:
+    report-path: "./ctrf/*.json"
+    pr-artifact: true
+    pr-artifact-name: "test-results-${{ matrix.os }}"
+  env:
+    GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+  if: always()
+```
+
+Reusing a name updates the artifact and keeps its version history. Use a new
+name if you switch an existing artifact's format.
 
 ## Status Checks
 

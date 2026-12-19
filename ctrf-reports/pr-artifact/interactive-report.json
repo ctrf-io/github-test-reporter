@@ -1,0 +1,90 @@
+{
+	"reportFormat": "CTRF",
+	"specVersion": "0.3.0",
+	"results": {
+		"tool": {
+			"name": "sample-runner",
+			"version": "1.0.0"
+		},
+		"summary": {
+			"tests": 5,
+			"passed": 2,
+			"failed": 1,
+			"skipped": 1,
+			"pending": 0,
+			"other": 1,
+			"start": 1767427200000,
+			"stop": 1767427201000
+		},
+		"tests": [
+			{
+				"name": "renders a Markdown summary",
+				"status": "passed",
+				"duration": 100,
+				"suite": ["Authentication"],
+				"filePath": "auth/login.spec.ts"
+			},
+			{
+				"name": "recovers after a retry",
+				"status": "passed",
+				"duration": 300,
+				"flaky": true,
+				"retries": 1,
+				"retryAttempts": [
+					{
+						"attempt": 1,
+						"status": "failed",
+						"duration": 100,
+						"message": "Sample transient failure before a successful retry.",
+						"attachments": [
+							{
+								"name": "Earlier attempt screenshot (sample)",
+								"contentType": "image/png",
+								"path": "images/github.png"
+							}
+						]
+					}
+				],
+				"suite": ["Checkout"],
+				"filePath": "shop/checkout.spec.ts"
+			},
+			{
+				"name": "shows a sample failure",
+				"status": "failed",
+				"duration": 200,
+				"message": "Expected HTTP 200, received HTTP 503. Sample failure for the interactive report demo.",
+				"trace": "Error: demonstration failure\n    at sample-test.ts:12:5",
+				"suite": ["Checkout"],
+				"filePath": "shop/checkout.spec.ts",
+				"assertionFailures": [
+					{
+						"message": "Response status mismatch",
+						"expected": "200",
+						"actual": "503"
+					}
+				],
+				"attachments": [
+					{
+						"name": "Sample report UI screenshot",
+						"contentType": "image/png",
+						"path": "images/github.png"
+					}
+				]
+			},
+			{
+				"name": "shows a skipped test",
+				"status": "skipped",
+				"duration": 0,
+				"suite": ["Reports"],
+				"filePath": "reports/export.spec.ts"
+			},
+			{
+				"name": "shows a result outside the standard outcome categories",
+				"status": "other",
+				"duration": 0,
+				"suite": ["Reports"],
+				"filePath": "reports/export.spec.ts"
+			}
+		]
+	}
+}

@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ctrf.tool.name}} — Test results</title>
+  <style>
+    body { max-width: 900px; margin: 32px auto; padding: 0 20px; font: 16px/1.6 system-ui, sans-serif; color: #18243b; }
+    li { margin: 12px 0; } pre { padding: 12px; background: #f4f6fa; white-space: pre-wrap; overflow-wrap: anywhere; }
+  </style>
+</head>
+<body>
+  <h1>{{github.repository.fullName}}</h1>
+  <p>{{ctrf.summary.passed}} passed; {{ctrf.summary.failed}} failed; {{ctrf.summary.skipped}} skipped</p>
+  <ul>
+  {{#each ctrf.tests}}
+    <li>
+      <strong>{{name}}</strong> — {{status}} ({{formatDurationFromTimes 0 duration}})
+      {{#if message}}<details><summary>Details</summary><pre>{{message}}</pre></details>{{/if}}
+    </li>
+  {{/each}}
+  </ul>
+</body>
+</html>

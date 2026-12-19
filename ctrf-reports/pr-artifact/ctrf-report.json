@@ -1,0 +1,55 @@
+{
+	"reportFormat": "CTRF",
+	"specVersion": "0.3.0",
+	"results": {
+		"tool": { "name": "pr-artifact-demo", "version": "1.0.0" },
+		"summary": {
+			"tests": 4,
+			"passed": 2,
+			"failed": 1,
+			"skipped": 1,
+			"pending": 0,
+			"other": 0,
+			"start": 1767427200000,
+			"stop": 1767427201000
+		},
+		"tests": [
+			{
+				"name": "renders a Markdown summary",
+				"status": "passed",
+				"duration": 100,
+				"suite": ["Sample artifact report"]
+			},
+			{
+				"name": "recovers after a retry",
+				"status": "passed",
+				"duration": 300,
+				"flaky": true,
+				"retries": 1,
+				"retryAttempts": [
+					{
+						"attempt": 1,
+						"status": "failed",
+						"duration": 100,
+						"message": "Sample transient failure before a successful retry."
+					}
+				],
+				"suite": ["Sample artifact report"]
+			},
+			{
+				"name": "shows a sample failure",
+				"status": "failed",
+				"duration": 200,
+				"message": "Expected HTTP 200, received HTTP 503. This is a sample failure.",
+				"trace": "Error: demonstration failure\n    at sample-test.ts:12:5",
+				"suite": ["Sample artifact report"]
+			},
+			{
+				"name": "shows a skipped test",
+				"status": "skipped",
+				"duration": 0,
+				"suite": ["Sample artifact report"]
+			}
+		]
+	}
+}

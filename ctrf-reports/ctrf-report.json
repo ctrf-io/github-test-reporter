@@ -1,4 +1,6 @@
 {
+	"reportFormat": "CTRF",
+	"specVersion": "0.3.0",
 	"results": {
 		"tool": {
 			"name": "jest"
@@ -10,8 +12,8 @@
 			"pending": 1,
 			"skipped": 1,
 			"other": 1,
-			"start": 1722511783500,
-			"stop": 1722519283500
+			"start": 1767427200000,
+			"stop": 1767434700000
 		},
 		"tests": [
 			{
@@ -19,7 +21,7 @@
 				"status": "passed",
 				"duration": 1200,
 				"filePath": "tests/login.test.ts",
-				"suite": "login.test.ts > login"
+				"suite": ["login.test.ts > login"]
 			},
 			{
 				"name": "should display title",
@@ -29,7 +31,7 @@
 				"trace": "ProfileTest.js:45",
 				"ai": "The test failed because the expected page title did not match the actual title within the specified 5000ms timeout. The test was looking for a title matching the pattern '/Playwrc cight/', but received 'Fast and reliable end-to-end testing for modern web apps | Playwright' instead. \n\nTo resolve this, you should verify if the page title in your application is correct. There might be a typo in the expected title pattern in your test, which should be corrected to match the actual title. Alternatively, if the page takes longer to load, consider increasing the timeout duration in your test to allow more time for the title to appear.",
 				"filePath": "tests/login.test.ts",
-				"suite": "login.test.ts > profile"
+				"suite": ["login.test.ts > profile"]
 			},
 			{
 				"name": "should be able to update profile",
@@ -37,22 +39,26 @@
 				"duration": 1200,
 				"flaky": true,
 				"retries": 2,
+				"retryAttempts": [
+					{ "attempt": 1, "status": "failed" },
+					{ "attempt": 2, "status": "failed" }
+				],
 				"filePath": "tests/login.test.ts",
-				"suite": "login.test.ts > profile"
+				"suite": ["login.test.ts > profile"]
 			},
 			{
 				"name": "should be able to logout",
 				"status": "skipped",
 				"duration": 0,
 				"filePath": "tests/login.test.ts",
-				"suite": "login.test.ts > login"
+				"suite": ["login.test.ts > login"]
 			},
 			{
 				"name": "should validate user settings",
 				"status": "passed",
 				"duration": 1100,
 				"filePath": "tests/settings.test.ts",
-				"suite": "settings.test.ts > settings"
+				"suite": ["settings.test.ts > settings"]
 			},
 			{
 				"name": "should fail to update profile on network failure",
@@ -61,7 +67,7 @@
 				"message": "Network Timeout",
 				"trace": "ProfileUpdateTest.js:60",
 				"filePath": "tests/network.test.ts",
-				"suite": "network.test.ts > network",
+				"suite": ["network.test.ts > network"],
 				"ai": "The test failed because of a \"Network Timeout\" error, as indicated in the error message. The stack trace points to line 60 in the file ProfileUpdateTest.js. This suggests that the test was designed to simulate a network failure during a profile update, but it actually encountered a real network timeout. To resolve this issue, you should check the network configuration in your test environment to ensure it's correctly set up to simulate the desired network conditions. Also, verify that the timeout settings in your test code are appropriate for the expected network behavior."
 			},
 			{
@@ -75,15 +81,16 @@
 				"duration": 950,
 				"flaky": true,
 				"retries": 1,
+				"retryAttempts": [{ "attempt": 1, "status": "failed" }],
 				"filePath": "tests/network.test.ts",
-				"suite": "network.test.ts > network"
+				"suite": ["network.test.ts > network"]
 			},
 			{
 				"name": "should clean up user session on logout",
 				"status": "other",
 				"duration": 1050,
 				"filePath": "tests/network.test.ts",
-				"suite": "network.test.ts > network"
+				"suite": ["network.test.ts > network"]
 			},
 			{
 				"name": "should allow user to change password",
@@ -91,8 +98,13 @@
 				"duration": 1300,
 				"flaky": true,
 				"retries": 3,
+				"retryAttempts": [
+					{ "attempt": 1, "status": "failed" },
+					{ "attempt": 2, "status": "failed" },
+					{ "attempt": 3, "status": "failed" }
+				],
 				"filePath": "tests/network.test.ts",
-				"suite": "network.test.ts > network"
+				"suite": ["network.test.ts > network"]
 			}
 		],
 		"extra": {

@@ -14,6 +14,16 @@ export function getBooleanInputAllowEmpty(name: string): boolean {
 }
 
 export function getInputs(): Inputs {
+	const prArtifactFormat = core.getInput("pr-artifact-format") || "markdown";
+	if (prArtifactFormat !== "markdown" && prArtifactFormat !== "html") {
+		throw new Error('pr-artifact-format must be "markdown" or "html"');
+	}
+	const prArtifactTemplatePath = core.getInput("pr-artifact-template-path");
+	if (prArtifactTemplatePath && prArtifactFormat !== "html") {
+		throw new Error(
+			"pr-artifact-template-path requires pr-artifact-format: html",
+		);
+	}
 	const groupByInput = core.getInput("group-by") || "filePath";
 
 	const groupBy: "suite" | "filePath" =
@@ -36,6 +46,14 @@ export function getInputs(): Inputs {
 		summary: getBooleanInputAllowEmpty("summary"),
 		githubReport: getBooleanInputAllowEmpty("github-report"),
 		pullRequest: getBooleanInputAllowEmpty("pull-request"),
+		prArtifact: getBooleanInputAllowEmpty("pr-artifact"),
+		prArtifactName:
+			core.getInput("pr-artifact-name") ||
+			(prArtifactFormat === "html"
+				? "ctrf-test-report-html"
+				: "ctrf-test-report"),
+		prArtifactFormat,
+		prArtifactTemplatePath,
 		issue: core.getInput("issue").toLowerCase() || "",
 		issueRepo: core.getInput("issue-repo") || "",
 		collapseLargeReports: getBooleanInputAllowEmpty("collapse-large-reports"),

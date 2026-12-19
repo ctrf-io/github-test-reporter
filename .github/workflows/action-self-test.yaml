@@ -71,6 +71,64 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         if: always()
 
+  pr-artifact-test:
+    # Fork pull_request tokens cannot publish artifacts with write permissions.
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - name: Checkout PR head
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Publish Markdown PR artifact
+        uses: ./
+        with:
+          report-path: './ctrf-reports/pr-artifact/ctrf-report.json'
+          pr-artifact: true
+          pr-artifact-name: 'ctrf-pr-artifact-self-test'
+          title: 'Markdown PR artifact self-test — sample results'
+          summary-report: true
+          failed-report: true
+          flaky-report: true
+          skipped-report: true
+          test-report: true
+          exit-on-no-files: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Publish HTML PR artifact
+        uses: ./
+        with:
+          report-path: './ctrf-reports/pr-artifact/interactive-report.json'
+          pr-artifact: true
+          pr-artifact-format: html
+          pr-artifact-name: 'ctrf-pr-artifact-html-self-test'
+          summary: false
+          exit-on-no-files: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Verify artifact publication
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          for artifact_name in ctrf-pr-artifact-self-test ctrf-pr-artifact-html-self-test; do
+            gh api \
+              -H 'Accept: application/vnd.github+json' \
+              -H 'X-GitHub-Api-Version: 2026-03-10' \
+              "repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER}/artifacts?commit_oid=${PR_HEAD_SHA}" \
+              --jq ".[] | select(.name == \"${artifact_name}\") | .body" \
+              > "$RUNNER_TEMP/${artifact_name}.txt"
+            test -s "$RUNNER_TEMP/${artifact_name}.txt" || {
+              echo "::error::PR artifact ${artifact_name} missing. Check publication warnings and preview availability."
+              exit 1
+            }
+          done
+
   standard-reports-test:
     needs: action-test
     runs-on: ubuntu-latest

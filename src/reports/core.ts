@@ -4,6 +4,7 @@ import { existsSync } from "node:fs";
 const basePath = getBasePath("reports");
 
 export const BuiltInReports = {
+	Html: join(basePath, "html-report.hbs"),
 	SummaryTable: join(basePath, "summary-table.hbs"),
 	SummaryDeltaTable: join(basePath, "summary-delta-table.hbs"),
 	TestsChangedTable: join(basePath, "tests-changed-table.hbs"),
