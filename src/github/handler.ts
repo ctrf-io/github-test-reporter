@@ -12,6 +12,7 @@ import { generateViews, annotateFailed } from "./core.js";
 import type { components } from "@octokit/openapi-types";
 import { createCheckRun } from "../client/github/checks.js";
 import { checkReportSize } from "../utils/report-utils.js";
+import { postPRArtifact } from "./pr-artifact.js";
 
 type IssueComment = components["schemas"]["issue-comment"];
 const UPDATE_EMOJI = "🔄";
@@ -47,6 +48,9 @@ export async function handleViewsAndComments(
 
 	if (shouldAddCommentToPullRequest(inputs, report)) {
 		await postOrUpdatePRComment(inputs, INVISIBLE_MARKER);
+	}
+	if (inputs.prArtifact) {
+		await postPRArtifact(inputs, report, core.summary.stringify());
 	}
 
 	if (inputs.issue) {

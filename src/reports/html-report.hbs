@@ -1,0 +1,302 @@
+<!doctype html>
+{{#*inline "reportHeading"}}{{#if github.workflow}}{{github.workflow}}{{else}}Test results{{/if}}{{/inline}}
+{{#*inline "testColumns"}}
+  <span class="case-status"><span class="badge {{status}}">{{status}}</span>{{#if flaky}} <span class="badge flaky">Flaky</span>{{/if}}</span>
+  <strong class="test-name">{{#if filename}}<span class="test-file">{{filename}} &gt; </span>{{/if}}{{name}}{{#if retries}} <span class="retry-count">· {{retries}} {{#if (eq retries 1)}}retry{{else}}retries{{/if}}</span>{{/if}}</strong>
+  <span class="duration">{{durationLabel}}</span>
+  <span class="case-chevron" aria-hidden="true"></span>
+{{/inline}}
+{{#*inline "diagnostics"}}
+  {{#if message}}<p class="detail-label">Message</p><pre>{{message}}</pre>{{/if}}
+  {{#if trace}}<details class="detail-disclosure"><summary>Stack trace</summary><pre>{{trace}}</pre></details>{{/if}}
+  {{#if snippet}}<p class="detail-label">Code snippet</p><pre>{{snippet}}</pre>{{/if}}
+  {{#if assertionFailures}}
+    <h3 class="detail-heading">Assertion failures ({{assertionFailures.length}})</h3>
+    {{#each assertionFailures}}
+      <div class="assertion">
+        {{#if message}}<pre>{{message}}</pre>{{/if}}
+        <div class="assertion-values">
+          {{#if hasExpected}}<div><p class="detail-label">Expected</p><pre>{{expectedText}}</pre></div>{{/if}}
+          {{#if hasActual}}<div><p class="detail-label">Actual</p><pre>{{actualText}}</pre></div>{{/if}}
+        </div>
+        {{#if trace}}<details class="detail-disclosure"><summary>Assertion stack trace</summary><pre>{{trace}}</pre></details>{{/if}}
+      </div>
+    {{/each}}
+  {{/if}}
+  {{#if screenshots}}
+    <h3 class="detail-heading">Screenshots ({{screenshots.length}})</h3>
+    {{#each screenshots}}
+      {{#if src}}<details class="screenshot"><summary aria-label="Expand screenshot: {{name}}"><img src="{{src}}" alt="{{name}}" loading="lazy"><span class="image-expand">Expand image</span><span class="image-collapse">Collapse image</span></summary></details>
+      {{else}}<p class="attachment-note">{{name}} — image not embedded: {{reason}}</p>{{/if}}
+    {{/each}}
+  {{/if}}
+{{/inline}}
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{> reportHeading}}</title>
+  <style>
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    .controls { display: flex; flex-wrap: wrap; gap: 12px; padding: 12px 18px; border-bottom: 1px solid #e5eaf0; background: #fbfcfe; }
+    .control { display: flex; flex-direction: column; gap: 4px; font-size: 11px; color: #52647b; font-weight: 600; }
+    .control.search { flex: 1; min-width: 180px; }
+    input, select, button { font: inherit; color: #26374f; }
+    input, select { padding: 9px 10px; border: 1px solid #cbd5e2; border-radius: 6px; background: white; min-height: 38px; }
+    input:focus-visible, select:focus-visible, button:focus-visible { outline: 2px solid #356bd8; outline-offset: 2px; }
+    button { padding: 8px 12px; align-self: end; background: white; border: 1px solid #cbd5e2; border-radius: 6px; cursor: pointer; min-height: 38px; }
+    #result-count { margin: 0; color: #52647b; font-size: 12px; }
+    .group-heading h3 { margin: 0; padding: 9px 18px; background: #edf2f8; font-size: 12px; overflow-wrap: anywhere; }
+    .detail-label { margin: 10px 0 2px; color: #52647b; font-size: 12px; font-weight: 700; }
+    .detail-heading { margin: 12px 0 4px; font-size: 14px; }
+    .attempt, .assertion { margin-top: 8px; padding: 10px 12px; border-inline-start: 3px solid #cbd5e2; background: #fff; }
+    .screenshot { margin-top: 12px; }
+    .screenshot summary { width: fit-content; max-width: 100%; cursor: zoom-in; list-style: none; }
+    .screenshot summary::-webkit-details-marker { display: none; }
+    .screenshot img { display: block; max-width: 100%; max-height: 150px; height: auto; object-fit: contain; border: 1px solid #dfe5ed; border-radius: 6px; }
+    .screenshot[open] summary { cursor: zoom-out; }
+    .screenshot[open] img { max-height: none; }
+    .image-expand, .image-collapse { color: #52647b; font-size: 11px; }
+    .image-collapse, .screenshot[open] .image-expand { display: none; }
+    .screenshot[open] .image-collapse { display: inline; }
+    .detail-disclosure { margin-top: 10px; }
+    .detail-disclosure > summary { cursor: pointer; color: #52647b; font-size: 12px; font-weight: 600; }
+    .detail-disclosure > pre { max-height: 320px; overflow: auto; }
+    .assertion-values { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .assertion-values > div { min-width: 0; }
+    .retry-count { color: #52647b; font-size: 11px; font-weight: 400; white-space: nowrap; }
+    summary:focus-visible { outline: 2px solid #356bd8; outline-offset: 2px; }
+    .attachment-note { color: #607188; font-size: 11px; margin-top: 5px; }
+    body { margin: 0; background: #f6f8fb; color: #1d293b; font: 14px/1.6 system-ui, sans-serif; }
+    main { --passed: #1a984f; --failed: #dc394a; --skipped: #8195b1; --pending: #df9b18; --other: #8065b0; --flaky: #c26a15; --total: #53647d; max-width: 1040px; margin: auto; padding: 32px 24px; }
+    .report-dashboard { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); gap: 12px; margin-bottom: 16px; }
+    .run-overview { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 14px; align-items: center; background: white; border: 1px solid #dfe5ed; border-radius: 16px; box-shadow: 0 6px 20px #192e4810; padding: 14px 18px; }
+    h1 { margin: 5px 0 6px; font-size: 28px; line-height: 1.2; letter-spacing: -.6px; overflow-wrap: anywhere; }
+    .run-reference { margin: 4px 0 0; color: #52647b; font-size: 12px; }
+    .run-status { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; font-size: 12px; color: #52647b; }
+    .outcome { padding: 3px 9px; border-radius: 999px; font-weight: 700; }
+    .outcome.failed { color: #a51f36; background: #ffebee; }
+    .outcome.passed { color: #126548; background: #e8f5ef; }
+    .outcome.other { color: #52647b; background: #e9edf3; }
+    .donut { position: relative; width: 112px; aspect-ratio: 1; display: grid; place-items: center; }
+    .donut svg { width: 100%; display: block; }
+    .donut-track, .donut-segment { fill: none; stroke-width: 10; }
+    .donut-track { stroke: #edf1f6; }
+    .donut-segment { pointer-events: stroke; }
+    .donut-segment:hover, .donut-segment:focus { stroke-width: 13; }
+    .donut-segment:focus-visible { outline: 2px solid #356bd8; outline-offset: 2px; }
+    .donut-segment.passed { stroke: var(--passed); } .donut-segment.failed { stroke: var(--failed); }
+    .donut-segment.skipped { stroke: var(--skipped); } .donut-segment.pending { stroke: var(--pending); } .donut-segment.other { stroke: var(--other); }
+    .donut-label { position: absolute; text-align: center; line-height: 1.2; pointer-events: none; }
+    .donut-label strong { display: block; font-size: 23px; font-variant-numeric: tabular-nums; letter-spacing: -.5px; }
+    .donut-label span { color: #52647b; font-size: 12px; }
+    .segment-label { display: none; pointer-events: none; text-anchor: middle; fill: #1d293b; }
+    .segment-percent { font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .segment-count { font-size: 10px; fill: #52647b; }
+    .donut-segment:hover + .segment-label,
+    .donut svg:not(:has(.donut-segment:hover)) .donut-segment:focus + .segment-label { display: block; }
+    .donut:has(.donut-segment:is(:hover, :focus)) .donut-label { visibility: hidden; }
+    .totals { display: flex; flex-direction: column; }
+    .stats { display: grid; flex: 1; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: 8px; }
+    .stats:has(.pending) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .stat { --stat-color: var(--total); display: flex; flex-direction: column; gap: 2px; padding: 8px 12px; background: #fff; border: 1px solid #dfe5ed; border-inline-start: 3px solid var(--stat-color); border-radius: 9px; box-shadow: 0 2px 5px #192e480b; overflow-wrap: anywhere; }
+    .stat span { color: #52647b; font-size: 12px; font-weight: 600; }
+    .stat strong { font-size: 24px; line-height: 1.15; font-variant-numeric: tabular-nums; letter-spacing: -.5px; }
+    .stat.passed { --stat-color: var(--passed); } .stat.failed { --stat-color: var(--failed); }
+    .stat.skipped { --stat-color: var(--skipped); } .stat.pending { --stat-color: var(--pending); } .stat.other { --stat-color: var(--other); }
+    .stat.flaky-count { --stat-color: var(--flaky); }
+    section { border: 1px solid #dfe5ed; border-radius: 12px; background: #fff; overflow: hidden; }
+    .section-heading { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 12px; padding: 12px 18px; border-bottom: 1px solid #e5eaf0; }
+    h2 { margin: 0; font-size: 18px; letter-spacing: -.2px; }
+    .test-list { margin: 0; padding: 0; list-style: none; }
+    .case-columns { display: grid; grid-template-columns: 112px minmax(0, 1fr) 84px 14px; gap: 10px; align-items: center; padding: 10px 18px; }
+    .case-head { background: #fbfcfe; color: #52647b; font-size: 11px; font-weight: 650; text-transform: uppercase; letter-spacing: .7px; }
+    .case-row, .group-heading { border-top: 1px solid #e5eaf0; }
+    .failed-row { background: #fffafb; }
+    .case-status { display: flex; flex-wrap: wrap; align-items: center; gap: 3px; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 5px; font-size: 11px; font-weight: 700; text-transform: capitalize; }
+    .badge.passed { color: #126548; background: #e8f5ef; } .badge.failed { color: #a51f36; background: #ffebee; }
+    .badge.skipped, .badge.pending, .badge.other { color: #52647b; background: #edf1f6; }
+    .badge.flaky { color: #835307; background: #fff1d6; }
+    .test-name { overflow-wrap: anywhere; font-weight: 600; }
+    .test-file { color: #52647b; font-weight: 500; }
+    .test-context { margin: 4px 0; color: #52647b; overflow-wrap: anywhere; font-size: 12px; }
+    .duration { text-align: right; white-space: nowrap; color: #52647b; font-size: 12px; font-variant-numeric: tabular-nums; }
+    summary.case-columns { cursor: pointer; list-style: none; }
+    summary.case-columns::-webkit-details-marker { display: none; }
+    summary.case-columns:hover, details[open] > summary.case-columns { background: #f0f4fa; }
+    summary.case-columns:focus-visible { outline: 2px solid #356bd8; outline-offset: -2px; }
+    summary .case-chevron { width: 7px; height: 7px; justify-self: center; border-right: 2px solid #52647b; border-bottom: 2px solid #52647b; transform: rotate(-45deg); }
+    details[open] .case-chevron { transform: rotate(45deg); }
+    .case-details { padding: 12px 18px 16px; background: #f8fafd; border-top: 1px solid #e5eaf0; }
+    pre { margin: 4px 0 0; padding: 12px; border: 1px solid #e1e7f0; border-radius: 7px; background: #f5f7fb; color: #26374f; white-space: pre-wrap; overflow-wrap: anywhere; font: 12px/1.6 ui-monospace, monospace; }
+    .empty { padding: 28px 20px; color: #607188; }
+    footer { padding-top: 18px; color: #607188; font-size: 11px; }
+    @media (max-width: 720px) {
+      .report-dashboard { grid-template-columns: minmax(0, 1fr); }
+    }
+    @media (max-width: 600px) {
+      main { padding: 24px 14px; } h1 { font-size: 26px; }
+      .run-overview { padding: 12px 14px; gap: 12px; }
+      .donut { width: 100px; } .donut-label strong { font-size: 19px; }
+      .stat { padding: 7px 9px; } .stat strong { font-size: 21px; }
+      .section-heading { padding: 12px; }
+      .controls { padding: 10px 12px; gap: 8px; }
+      .assertion-values { grid-template-columns: minmax(0, 1fr); gap: 0; }
+      .case-columns { grid-template-columns: 64px minmax(0, 1fr) 56px 10px; gap: 6px; padding: 9px 10px; }
+      .case-status .badge { padding-inline: 5px; }
+      .case-details { padding: 10px 12px 14px; }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <header class="report-dashboard">
+    <div class="run-overview">
+      <div>
+        <h1>{{> reportHeading}}</h1>
+        {{#if github.pullRequestNumber}}
+          <p class="run-reference">PR #{{github.pullRequestNumber}}{{#if github.runNumber}} · Run #{{github.runNumber}}{{/if}}</p>
+        {{else if github.runNumber}}
+          <p class="run-reference">Run #{{github.runNumber}}</p>
+        {{/if}}
+        <div class="run-status">
+          {{#if ctrf.summary.tests}}
+            {{#if ctrf.summary.failed}}<span class="outcome failed">Failed</span>
+            {{else if htmlReport.runPassed}}<span class="outcome passed">Passed</span>
+            {{else}}<span class="outcome other">No failures</span>{{/if}}
+          {{else}}<span class="outcome other">No tests recorded</span>{{/if}}
+          {{#if htmlReport.duration}}<span>{{htmlReport.duration}}</span>{{/if}}
+        </div>
+      </div>
+      <div class="donut">
+        <svg viewBox="0 0 120 120" role="group" aria-label="Test outcome breakdown">
+          <circle class="donut-track" cx="60" cy="60" r="{{htmlReport.radius}}"></circle>
+          {{#each htmlReport.segments}}
+            <path class="donut-segment {{status}}" d="{{path}}" tabindex="0" role="img" aria-label="{{count}} {{status}} ({{percent}})"></path>
+            <text class="segment-label" aria-hidden="true"><tspan x="60" y="58" class="segment-percent">{{percent}}</tspan><tspan x="60" y="73" class="segment-count">{{count}} {{status}}</tspan></text>
+          {{/each}}
+        </svg>
+        <div class="donut-label"><strong>{{htmlReport.passRate}}</strong><span>passed</span></div>
+      </div>
+    </div>
+    <div class="totals" role="group" aria-label="Test counts">
+      <div class="stats">
+        <div class="stat"><span>Tests</span><strong>{{ctrf.summary.tests}}</strong></div>
+        <div class="stat passed"><span>Passed</span><strong>{{ctrf.summary.passed}}</strong></div>
+        <div class="stat failed"><span>Failed</span><strong>{{ctrf.summary.failed}}</strong></div>
+        <div class="stat skipped"><span>Skipped</span><strong>{{ctrf.summary.skipped}}</strong></div>
+        {{#if ctrf.summary.pending}}<div class="stat pending"><span>Pending</span><strong>{{ctrf.summary.pending}}</strong></div>{{/if}}
+        <div class="stat other"><span>Other</span><strong>{{#if ctrf.summary.other}}{{ctrf.summary.other}}{{else}}0{{/if}}</strong></div>
+        <div class="stat flaky-count"><span>Flaky</span><strong>{{countFlaky ctrf.tests}}</strong></div>
+      </div>
+    </div>
+  </header>
+  <section aria-labelledby="test-cases">
+    <div class="section-heading"><h2 id="test-cases">Test cases</h2><p id="result-count" role="status" aria-live="polite">{{htmlReport.tests.length}} tests shown</p></div>
+    <div class="controls" id="report-controls" hidden>
+      <label class="control search" for="test-search">Search tests<input id="test-search" type="search" placeholder="Name, file, suite or error" autocomplete="off"></label>
+      <label class="control" for="status-filter">Result<select id="status-filter"><option value="all">All results</option><option value="failed">Failed</option><option value="flaky">Flaky</option><option value="passed">Passed</option><option value="skipped">Skipped</option><option value="pending">Pending</option><option value="other">Other</option></select></label>
+      <label class="control" for="group-filter">Group by<select id="group-filter"><option value="none">None</option><option value="file">File</option><option value="suite">Suite</option></select></label>
+      <button id="reset-filters" type="button">Reset</button>
+    </div>
+    <noscript><p class="attachment-note">All results are shown. Search and grouping require JavaScript.</p></noscript>
+    <div class="case-columns case-head" aria-hidden="true"><span>Result</span><span>Test</span><span class="duration">Duration</span></div>
+    <ul id="test-list" class="test-list" role="list">
+      {{#each htmlReport.tests}}
+        <li class="case-row{{#if (eq status "failed")}} failed-row{{/if}}" data-test-row data-status="{{status}}" data-priority="{{priority}}" data-flaky="{{#if flaky}}true{{else}}false{{/if}}" data-file="{{fileGroup}}" data-suite="{{suiteGroup}}">
+          {{#if hasDetails}}
+            <details>
+              <summary class="case-columns">{{> testColumns}}</summary>
+              <div class="case-details">
+                {{#if filePath}}<p class="test-context"><strong>File:</strong> {{filePath}}{{#if line}}:{{line}}{{/if}}</p>{{/if}}
+                {{#if suiteLabel}}<p class="test-context"><strong>Suite:</strong> {{suiteLabel}}</p>{{/if}}
+                {{#if description}}<p class="test-context">{{description}}</p>{{/if}}
+                {{#if retries}}<p class="test-context">{{retries}} {{#if (eq retries 1)}}retry{{else}}retries{{/if}} before the final result</p>{{/if}}
+                {{> diagnostics}}
+                {{#if retryAttempts}}
+                  <details class="detail-disclosure"><summary>Earlier attempts ({{retryAttempts.length}})</summary>
+                  {{#each retryAttempts}}
+                    <div class="attempt">
+                      <strong>Attempt {{attempt}}</strong> <span class="badge {{status}}">{{status}}</span> · {{durationLabel}}
+                      {{> diagnostics}}
+                    </div>
+                  {{/each}}
+                  </details>
+                {{else if retries}}
+                  <p class="attachment-note">Earlier attempt details not recorded.</p>
+                {{/if}}
+              </div>
+            </details>
+          {{else}}
+            <div class="case-columns">{{> testColumns}}</div>
+          {{/if}}
+        </li>
+      {{else}}
+        <li class="empty">No tests recorded.</li>
+      {{/each}}
+      <li id="no-matches" class="empty" hidden>No tests match these filters. Clear the search or choose another result.</li>
+    </ul>
+  </section>
+  <footer>Generated by GitHub Test Reporter · CTRF</footer>
+</main>
+<script id="ctrf-report-controls">
+(function () {
+  const rows = Array.from(document.querySelectorAll('[data-test-row]'));
+  if (!rows.length) return;
+  const controls = document.getElementById('report-controls');
+  const search = document.getElementById('test-search');
+  const status = document.getElementById('status-filter');
+  const group = document.getElementById('group-filter');
+  const count = document.getElementById('result-count');
+  const empty = document.getElementById('no-matches');
+  const list = document.getElementById('test-list');
+  const searchable = new Map(rows.map(row => [row, row.textContent.toLowerCase()]));
+  function update() {
+    const terms = search.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    const matching = rows.filter(row =>
+      (status.value === 'all' || (status.value === 'flaky' ? row.dataset.flaky === 'true' : row.dataset.status === status.value)) &&
+      terms.every(term => searchable.get(row).includes(term))
+    );
+    const visible = new Set(matching);
+    rows.forEach(row => { row.hidden = !visible.has(row); });
+    list.querySelectorAll('.group-heading').forEach(row => row.remove());
+    const fragment = document.createDocumentFragment();
+    if (group.value === 'none') rows.forEach(row => fragment.append(row));
+    else {
+      const groups = new Map();
+      matching.forEach(row => {
+        const key = row.dataset.priority + ':' + row.dataset[group.value];
+        if (!groups.has(key)) groups.set(key, []);
+        groups.get(key).push(row);
+      });
+      groups.forEach(tests => {
+        const heading = document.createElement('li');
+        heading.className = 'group-heading';
+        heading.setAttribute('role', 'presentation');
+        const label = document.createElement('h3');
+        label.textContent = tests[0].dataset[group.value] + ' · ' + tests.length + (tests.length === 1 ? ' test' : ' tests');
+        heading.append(label);
+        fragment.append(heading);
+        tests.forEach(row => fragment.append(row));
+      });
+      rows.filter(row => !visible.has(row)).forEach(row => fragment.append(row));
+    }
+    fragment.append(empty);
+    list.append(fragment);
+    empty.hidden = matching.length !== 0;
+    count.textContent = 'Showing ' + matching.length + ' of ' + rows.length + ' tests';
+  }
+  search.addEventListener('input', update);
+  status.addEventListener('change', update);
+  group.addEventListener('change', update);
+  document.getElementById('reset-filters').addEventListener('click', () => {
+    search.value = ''; status.value = 'all'; group.value = 'none'; update(); search.focus();
+  });
+  update();
+  controls.hidden = false;
+})();
+</script>
+</body>
+</html>

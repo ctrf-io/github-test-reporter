@@ -1,5 +1,21 @@
 ## Unreleased
 
+## 1.7.0 - 2026-12-19
+
+- Publish test reports to the pull request **Artifacts** tab with `pr-artifact`.
+  Markdown is the default; choose `pr-artifact-format: html` for the built-in
+  HTML report, or supply a custom Handlebars template with
+  `pr-artifact-template-path`. PR artifacts require the GitHub.com public
+  preview and `pull-requests: write`.
+- The built-in HTML report shows a run overview, a pass-rate chart, and
+  expandable test rows with failures and flaky tests first. Search, filter,
+  and group results, and inspect assertions, retry history, and screenshots.
+  The overview and expandable diagnostics work without JavaScript.
+- Use `pr-artifact-name` to keep separate reports for suites or matrix jobs.
+  Reports are associated with the triggering PR head commit; repeated
+  publications retain version history. Publication honors `on-fail-only` and
+  warns on errors without interrupting other report destinations.
+
 ## 1.5.0 - 2026-12-05
 
 - Support Windows backslash report paths while preserving existing escaped glob patterns; verify both forms on native Windows CI.

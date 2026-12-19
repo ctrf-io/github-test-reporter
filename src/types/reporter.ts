@@ -5,6 +5,10 @@ export interface Inputs {
 	ctrfPath: string;
 	summary: boolean;
 	pullRequest: boolean;
+	prArtifact: boolean;
+	prArtifactName: string;
+	prArtifactFormat: "markdown" | "html";
+	prArtifactTemplatePath: string;
 	issue: string;
 	issueRepo: string;
 	collapseLargeReports: boolean;

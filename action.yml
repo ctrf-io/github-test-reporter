@@ -136,6 +136,22 @@ inputs:
     description: "Add a comment to the pull request with the generated report."
     required: false
     default: false
+  pr-artifact:
+    description: "Publish a Markdown or HTML report to the pull request Artifacts tab (public preview)."
+    required: false
+    default: false
+  pr-artifact-name:
+    description: "PR artifact name. Defaults to ctrf-test-report for Markdown or ctrf-test-report-html for HTML. Reusing a name updates the caller's artifact."
+    required: false
+    default: ""
+  pr-artifact-format:
+    description: "PR artifact format: markdown or html. Only affects the artifact; comments and job summaries use Markdown."
+    required: false
+    default: "markdown"
+  pr-artifact-template-path:
+    description: "Optional Handlebars HTML template file for HTML PR artifacts. Uses ctrf, report and github context and existing helpers."
+    required: false
+    default: ""
   issue:
     description: "Add a comment to the issue number with the generated report."
     required: false
