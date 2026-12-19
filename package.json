@@ -1,6 +1,6 @@
 {
 	"name": "github-actions-ctrf",
-	"version": "1.7.0",
+	"version": "1.6.0",
 	"description": "View test results directly within your GitHub workflow summary and Pull Requests",
 	"type": "module",
 	"main": "index.js",
