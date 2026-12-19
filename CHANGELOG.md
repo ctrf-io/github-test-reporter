@@ -1,6 +1,6 @@
 ## Unreleased
 
-## 1.7.0 - 2026-12-19
+## 1.6.0 - 2026-12-19
 
 - Publish test reports to the pull request **Artifacts** tab with `pr-artifact`.
   Markdown is the default; choose `pr-artifact-format: html` for the built-in
