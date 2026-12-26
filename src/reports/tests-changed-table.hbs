@@ -7,7 +7,7 @@
 | **Name** | **Suite** |
 | --- | --- |
 {{#each report.insights.extra.testsAdded}}
-| {{name}} | {{#if suite}}{{join suite " > "}}{{else}}-{{/if}} |
+| {{tableCell name}} | {{#if suite}}{{tableCell (join suite " > ")}}{{else}}-{{/if}} |
 {{/each}}
 {{/if}}
 
@@ -17,7 +17,7 @@
 | **Name** | **Suite** |
 | --- | --- |
 {{#each report.insights.extra.testsRemoved}}
-| {{name}} | {{#if suite}}{{join suite " > "}}{{else}}-{{/if}} |
+| {{tableCell name}} | {{#if suite}}{{tableCell (join suite " > ")}}{{else}}-{{/if}} |
 {{/each}}
 {{/if}}
 {{else}}

@@ -1,5 +1,7 @@
 ## Unreleased
 
+- Keep test names, suites and commit messages with a pipe or a line break in one cell of the Markdown tables.
+
 ## 1.6.0 - 2026-12-19
 
 - Publish test reports to the pull request **Artifacts** tab with `pr-artifact`.
