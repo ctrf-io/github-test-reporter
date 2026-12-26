@@ -3,6 +3,7 @@ import {
 	escapeMarkdownHelper,
 	sliceStringHelper,
 	splitLinesHelper,
+	tableCellHelper,
 	uppercaseHelper,
 } from "./string.js";
 import {
@@ -56,6 +57,7 @@ export function registerAllHelpers(): void {
 	reverseArray();
 	escapeMarkdownHelper();
 	splitLinesHelper();
+	tableCellHelper();
 	sliceStringHelper();
 	convertTimestamp();
 	addHelper();

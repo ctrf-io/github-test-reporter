@@ -5,7 +5,7 @@
 | Test 📝 | Flaky Attempts {{getCtrfEmoji "flaky"}} | Total Attempts 🎯 | Flaky Rate (%) 📈 |
 | --- | --- | --- | --- |
 {{#each (sortTestsByFlakyRate ctrf.tests)}}
-| {{name}} | {{insights.extra.totalAttemptsFlaky}} | {{add insights.extra.totalResults insights.extra.totalAttemptsFlaky}} | **{{toPercent insights.flakyRate.current 2}}**{{#if insights.flakyRate.change}}&nbsp;&nbsp;&nbsp;&nbsp;*{{#if (gt insights.flakyRate.change 0)}}↑{{toPercent insights.flakyRate.change 2}}{{else}}↓{{toPercent (abs insights.flakyRate.change) 2}}{{/if}}*{{/if}} |
+| {{tableCell name}} | {{insights.extra.totalAttemptsFlaky}} | {{add insights.extra.totalResults insights.extra.totalAttemptsFlaky}} | **{{toPercent insights.flakyRate.current 2}}**{{#if insights.flakyRate.change}}&nbsp;&nbsp;&nbsp;&nbsp;*{{#if (gt insights.flakyRate.change 0)}}↑{{toPercent insights.flakyRate.change 2}}{{else}}↓{{toPercent (abs insights.flakyRate.change) 2}}{{/if}}*{{/if}} |
 {{/each}}
 {{else}}
 No current tests have flaky rates to display ✨

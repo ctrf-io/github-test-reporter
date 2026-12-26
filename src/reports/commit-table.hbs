@@ -4,7 +4,7 @@
 | Timestamp | **Hash** | **Author** | Message |
 | --- | --- | --- | --- |
 {{#each (reverse github.context.commits)}}
-| {{formatTimestampShort timestamp}} | [{{sliceString id 0 7}}]({{url}}) | @{{committer.username}} | {{message}} |
+| {{formatTimestampShort timestamp}} | [{{sliceString id 0 7}}]({{url}}) | @{{committer.username}} | {{#with (splitLines message)}}{{tableCell this.[0]}}{{/with}} |
 {{/each}}
 
 [Compare before {{sliceString github.context.before 0 7}} and after {{sliceString github.context.after 0 7}}]({{github.context.compare}})
