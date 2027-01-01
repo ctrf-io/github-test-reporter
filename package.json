@@ -41,7 +41,7 @@
 		"copyfiles": "2.4.1",
 		"make-coverage-badge": "1.2.0",
 		"tsup": "9.0.0",
-		"tsx": "4.23.15",
+		"tsx": "4.23.18",
 		"typescript": "npm:@typescript/typescript6@6.0.2",
 		"vitest": "5.1.2"
 	},
