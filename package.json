@@ -56,7 +56,7 @@
 		"ai-ctrf": "0.2.0",
 		"ansi-to-html": "0.7.2",
 		"ctrf": "0.6.0",
-		"glob": "15.0.0",
+		"glob": "15.0.19",
 		"handlebars": "4.7.10",
 		"handlebars-helpers-ctrf": "0.1.0",
 		"junit-to-ctrf": "0.2.1",
