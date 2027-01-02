@@ -110,3 +110,26 @@ export function convertTimestamp(): void {
 		return date.toLocaleString("en-US", options);
 	});
 }
+
+/**
+ * Keeps text inside one cell of a Markdown table: line breaks become spaces and
+ * pipes are escaped. Everything else is left as it is.
+ *
+ * @example
+ * In Handlebars:
+ * | {{tableCell "parses a | b"}} |
+ * Returns: | parses a \| b |
+ *
+ * @param {string} str - The text to write into the cell.
+ * @returns {string} The text on one line with its pipes escaped.
+ */
+export function tableCellHelper(): void {
+	Handlebars.registerHelper("tableCell", (str?: string) => {
+		return (
+			String(str ?? "")
+				.replace(/\s*[\r\n]+\s*/g, " ")
+				// backslashes before a pipe are doubled, or they would escape the new one
+				.replace(/(\\*)\|/g, "$1$1\\|")
+		);
+	});
+}

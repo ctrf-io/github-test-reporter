@@ -2,7 +2,7 @@
 | **Tests** | **Status** |
 | --- | --- |
 {{#each (filterOtherTests ctrf.tests)}}
-|       {{name}} | {{status}} {{getCtrfEmoji status}} |
+|       {{tableCell name}} | {{status}} {{getCtrfEmoji status}} |
 {{/each}}
 {{else}}
 <p>No skipped tests ✨</p>

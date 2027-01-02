@@ -238392,6 +238392,11 @@ function convertTimestamp() {
     return date2.toLocaleString("en-US", options);
   });
 }
+function tableCellHelper() {
+  import_handlebars.default.registerHelper("tableCell", (str) => {
+    return String(str ?? "").replace(/\s*[\r\n]+\s*/g, " ").replace(/(\\*)\|/g, "$1$1\\|");
+  });
+}
 
 // src/handlebars/helpers/ctrf.ts
 init_cjs_globals();
@@ -241020,6 +241025,7 @@ function registerAllHelpers() {
   reverseArray();
   escapeMarkdownHelper();
   splitLinesHelper();
+  tableCellHelper();
   sliceStringHelper();
   convertTimestamp();
   addHelper();

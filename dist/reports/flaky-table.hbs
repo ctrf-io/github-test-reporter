@@ -3,7 +3,7 @@
 | --- | --- |
 {{#each ctrf.tests}}
     {{#if flaky}}
-| {{name}} | {{retries}} |
+| {{tableCell name}} | {{retries}} |
     {{/if}}
 {{/each}}
 {{else}}
